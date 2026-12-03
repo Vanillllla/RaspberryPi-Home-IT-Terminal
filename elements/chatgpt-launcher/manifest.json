@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "id": "chatgpt-launcher",
+  "version": "1.0.0",
+  "name": {"ru": "ChatGPT", "en": "ChatGPT"},
+  "description": {"ru": "Открывает официальный ChatGPT в браузере", "en": "Opens official ChatGPT in the browser"},
+  "defaultFrame": {"x": 0, "y": 0, "w": 272, "h": 120},
+  "properties": {},
+  "events": {}
+}

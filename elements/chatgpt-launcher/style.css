@@ -1,0 +1,25 @@
+.rpit-chatgpt-launcher {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rpit-chatgpt-launcher svg { flex-shrink: 0; }
+.rpit-chatgpt-launcher:hover { background: rgba(128, 128, 128, .13); }
+.rpit-chatgpt-launcher:active { background: rgba(128, 128, 128, .24); }
+.rpit-chatgpt-launcher:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

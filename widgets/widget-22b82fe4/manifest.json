@@ -1,0 +1,73 @@
+{
+  "apiVersion": 1,
+  "id": "widget-22b82fe4",
+  "name": {
+    "ru": "sinus",
+    "en": "sinus"
+  },
+  "description": {
+    "ru": "",
+    "en": ""
+  },
+  "version": "1.0",
+  "author": "",
+  "icon": "",
+  "width": 4,
+  "height": 2,
+  "appearance": {
+    "customTitle": null,
+    "hideTitle": null,
+    "cardPalette": null,
+    "titlePalette": null
+  },
+  "execution": {
+    "mode": "background",
+    "interval": 1,
+    "handler": "measure"
+  },
+  "dependencies": {
+    "elements": [
+      "line-chart"
+    ],
+    "python": [],
+    "host": []
+  },
+  "settings": {},
+  "events": {},
+  "strings": {},
+  "views": {
+    "widget": {
+      "width": 720,
+      "height": 480,
+      "layout": {
+        "mode": "fixed",
+        "align": "start",
+        "gap": 8
+      },
+      "nodes": [
+        {
+          "id": "plot",
+          "type": "line-chart",
+          "frame": {
+            "x": 4,
+            "y": 12,
+            "w": 376,
+            "h": 168
+          },
+          "grow": false,
+          "props": {},
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        }
+      ]
+    },
+    "details": null,
+    "settings": null
+  },
+  "logic": "logic/b46f385de14b7173a530649ef4e0c5a71bde03c6c4cff9a333879f0830b4f6ab.py"
+}

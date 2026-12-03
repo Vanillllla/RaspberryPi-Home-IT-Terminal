@@ -1,0 +1,73 @@
+{
+  "apiVersion": 1,
+  "id": "chatgpt",
+  "name": {
+    "ru": "ChatGPT",
+    "en": "ChatGPT"
+  },
+  "description": {
+    "ru": "Доступ к обычным чатам через официальный сайт ChatGPT",
+    "en": "Access your regular chats through the official ChatGPT website"
+  },
+  "version": "1.0.0",
+  "author": "",
+  "icon": "",
+  "width": 2,
+  "height": 1,
+  "appearance": {
+    "customTitle": null,
+    "hideTitle": true,
+    "cardPalette": "black",
+    "titlePalette": null
+  },
+  "execution": {
+    "mode": "event",
+    "interval": 30,
+    "handler": null
+  },
+  "dependencies": {
+    "elements": [
+      "chatgpt-launcher"
+    ],
+    "python": [],
+    "host": []
+  },
+  "settings": {},
+  "events": {},
+  "strings": {},
+  "views": {
+    "widget": {
+      "width": 720,
+      "height": 480,
+      "layout": {
+        "mode": "fixed",
+        "align": "start",
+        "gap": 8
+      },
+      "nodes": [
+        {
+          "id": "chatgptLink",
+          "type": "chatgpt-launcher",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 96
+          },
+          "grow": false,
+          "props": {},
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        }
+      ]
+    },
+    "details": null,
+    "settings": null
+  },
+  "logic": "logic/1901b29be399152b2eaa82b5204045b42348e1dacb2c0c25eb99c58ae004100b.py"
+}

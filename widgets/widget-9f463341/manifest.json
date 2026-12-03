@@ -1,0 +1,230 @@
+{
+  "apiVersion": 1,
+  "id": "widget-9f463341",
+  "name": {
+    "ru": "Мой тест",
+    "en": "My test"
+  },
+  "description": {
+    "ru": "",
+    "en": ""
+  },
+  "version": "1.0",
+  "author": "",
+  "icon": "",
+  "width": 4,
+  "height": 3,
+  "appearance": {
+    "customTitle": null,
+    "hideTitle": null,
+    "cardPalette": null,
+    "titlePalette": null
+  },
+  "execution": {
+    "mode": "background",
+    "interval": 1,
+    "handler": "signal"
+  },
+  "dependencies": {
+    "elements": [
+      "button",
+      "circular-gauge",
+      "divider",
+      "input",
+      "line-chart"
+    ],
+    "python": [],
+    "host": []
+  },
+  "settings": {},
+  "events": {},
+  "strings": {},
+  "views": {
+    "widget": {
+      "width": 720,
+      "height": 480,
+      "layout": {
+        "mode": "fixed",
+        "align": "start",
+        "gap": 8
+      },
+      "nodes": [
+        {
+          "id": "button1",
+          "type": "button",
+          "frame": {
+            "x": 256,
+            "y": 8,
+            "w": 120,
+            "h": 44
+          },
+          "grow": false,
+          "props": {
+            "text": "Больше"
+          },
+          "events": {
+            "onClick": "upCount"
+          },
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "button2",
+          "type": "button",
+          "frame": {
+            "x": 256,
+            "y": 64,
+            "w": 120,
+            "h": 44
+          },
+          "grow": false,
+          "props": {
+            "text": "Меньше"
+          },
+          "events": {
+            "onClick": "downCount"
+          },
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "circularGauge1",
+          "type": "circular-gauge",
+          "frame": {
+            "x": 8,
+            "y": 8,
+            "w": 96,
+            "h": 96
+          },
+          "grow": false,
+          "props": {
+            "enabled": true,
+            "color": "#33d468",
+            "value": 0
+          },
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "input1",
+          "type": "input",
+          "frame": {
+            "x": 8,
+            "y": 232,
+            "w": 224,
+            "h": 44
+          },
+          "grow": false,
+          "props": {
+            "placeholder": "Укажите значение",
+            "format": "number"
+          },
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "button3",
+          "type": "button",
+          "frame": {
+            "x": 256,
+            "y": 232,
+            "w": 120,
+            "h": 44
+          },
+          "grow": false,
+          "props": {
+            "enabled": true,
+            "text": "Применить"
+          },
+          "events": {
+            "onClick": "setCount"
+          },
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "divider1",
+          "type": "divider",
+          "frame": {
+            "x": 8,
+            "y": 216,
+            "w": 368,
+            "h": 16
+          },
+          "grow": false,
+          "props": {},
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "lineChart1",
+          "type": "line-chart",
+          "frame": {
+            "x": 8,
+            "y": 120,
+            "w": 368,
+            "h": 96
+          },
+          "grow": false,
+          "props": {},
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        },
+        {
+          "id": "divider2",
+          "type": "divider",
+          "frame": {
+            "x": 8,
+            "y": 108,
+            "w": 368,
+            "h": 12
+          },
+          "grow": false,
+          "props": {},
+          "events": {},
+          "layout": {
+            "mode": "fixed",
+            "align": "start",
+            "gap": 8
+          },
+          "children": []
+        }
+      ]
+    },
+    "details": null,
+    "settings": null
+  },
+  "logic": "logic/2070b0d38fdda088c19e5100024682570ee229af6e1cd1f1cd5178ad254f0e12.py"
+}
