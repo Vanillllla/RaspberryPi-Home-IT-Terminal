@@ -14,7 +14,7 @@ interface Props {
   maxRows: number
   details: (widget: WidgetInstance) => (() => void) | undefined
   reportRows?: (rows: number) => void
-  reportCellSize?: (size: number) => void
+  showControls: boolean
   interactive: boolean
   title: (widget: WidgetInstance) => string
   openActions: (id: number) => void
@@ -38,7 +38,7 @@ interface Press {
   dragging: boolean
 }
 
-export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows, reportRows, reportCellSize, details, interactive, title, openActions, render, move }: Props) {
+export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows, reportRows, showControls, details, interactive, title, openActions, render, move }: Props) {
   const { t } = useTranslation()
   const board = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -69,13 +69,12 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
     ? allWidgets.filter(w => w.desktop_id === destination.id || w.desktop_id === slide?.from || w.id === dragging)
     : widgets
 
-  // Tile padding provides the gutters inside each square's footprint.
+  // Slots reserve whole square cells. The card is inset without changing its aspect ratio.
   const preferredWidth = Math.max(720, area.width)
   const savedRows = widgets.reduce((bottom, w) => Math.max(bottom, Math.floor(w.slot / columns) + w.height), 0)
   const rows = Math.min(maxRows, Math.max(1, savedRows, crossing ? selected?.height ?? 1 : 1, Math.floor(area.height * columns / preferredWidth)))
   const boardWidth = Math.min(preferredWidth, area.height * columns / rows)
   useLayoutEffect(() => { reportRows?.(rows) }, [reportRows, rows])
-  useLayoutEffect(() => { if (boardWidth > 0) reportCellSize?.(boardWidth / columns) }, [reportCellSize, boardWidth, columns])
 
 
   const press = useRef<Press | null>(null)
@@ -100,6 +99,7 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
     }
   }, [interactive])
   useLayoutEffect(() => { reset() }, [area.width, area.height, desktop.id])
+  useLayoutEffect(() => { if (!showControls) reset() }, [showControls])
   useLayoutEffect(() => {
     if ((dragging !== null || picked) && !selected) reset()
   }, [dragging, picked, selected?.id])
@@ -221,7 +221,7 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
     if (!interactive || pending || !(e.target instanceof Element)) return
     const origin = e.target
     if (!e.currentTarget.contains(origin)) return
-    const fromHandle = e.currentTarget.querySelector('.handle')!.contains(origin)
+    const fromHandle = Boolean(origin.closest('.card-heading .handle'))
     if (!fromHandle && origin.closest(widgetControlsSelector)) return
     if (origin instanceof HTMLElement && origin.classList.contains('widget-scroll')) {
       const bounds = origin.getBoundingClientRect()
@@ -306,21 +306,23 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
         <div key={destination.id + '-surface'} className={slide ? 'grid-surface transfer-enter' : 'grid-surface'} />
         {selected && target !== null && <div className="grid-target" style={geometry(target, selected.width, selected.height)} />}
         {tiles.map(w => {
-          const openDetails = details(w)
+          const width = slide?.from === w.desktop_id && w.id !== dragging ? slide.width : boardWidth
+          const shortest = Math.min(w.width, w.height)
+          const insetPerCell = Math.min(3 / shortest, width / columns / 4)
           return <div key={w.id} data-slot={w.slot} data-widget={w.id}
             data-transfer={slide && w.id !== dragging ? (w.desktop_id === slide.from ? 'exit' : 'enter') : undefined}
             inert={(crossing || w.desktop_id !== destination.id) && w.id !== dragging}
-            className={'tile widget-card-slot' + (dragging === w.id ? ' lifted' : '') + (selected?.id === w.id ? ' selected' : '')}
-            style={geometry(pending?.id === w.id ? pending.slot : w.slot, w.width, w.height,
-              slide?.from === w.desktop_id && w.id !== dragging ? slide.width : boardWidth)}>
-            <WidgetCard appearance={w.appearance} defaultTitle={title(w)} hasDetails={Boolean(openDetails)}
-              controls={{
+            className={'tile' + (dragging === w.id ? ' lifted' : '') + (selected?.id === w.id ? ' selected' : '')}
+            style={{ ...geometry(pending?.id === w.id ? pending.slot : w.slot, w.width, w.height, width),
+              paddingInline: insetPerCell * w.width, paddingBlock: insetPerCell * w.height }}>
+            <WidgetCard appearance={w.appearance} defaultTitle={title(w)}
+              controls={showControls ? {
                 moveDisabled: !interactive || pending !== null,
                 picked: selected?.id === w.id,
                 move: () => { setPicked(picked?.id === w.id ? null : w); setTarget(null) },
-                details: openDetails,
+                details: details(w),
                 actions: () => openActions(w.id),
-              }}
+              } : undefined}
               onPointerDownCapture={e => start(e, w)} onPointerMove={e => pointerMove(e, w)}
               onPointerUp={e => pointerUp(e, w)} onPointerCancel={cancel} onLostPointerCapture={cancel}
               onContextMenu={e => { if (press.current?.dragging) e.preventDefault() }}

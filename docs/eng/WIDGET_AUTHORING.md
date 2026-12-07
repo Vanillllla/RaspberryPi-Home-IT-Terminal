@@ -16,13 +16,13 @@ def refresh(ctx):
 
 ## Canvas and views
 
-One desktop cell corresponds to 96 × 96 logical pixels. Select the root to change Widget dimensions in cells. Details and Settings each have their own logical pixel dimensions. Changing height adds or removes vertical space. Node rectangles retain their geometry. Zoom uses the same scale on both axes. Scroll to edit a large canvas.
+One desktop cell corresponds to 96 × 96 logical pixels. The entire Widget canvas fills the desktop card and scales proportionally. Select the root to change Widget dimensions in cells. Details and Settings each have their own logical pixel dimensions. Changing height adds or removes vertical space. Node rectangles retain their geometry. Zoom uses the same scale on both axes. Scroll to edit a large canvas.
 
 Select a node on the canvas or in the tree. Drag the node or its bottom-right handle to move or resize it. Free placement snaps to an 8 px grid and the edges and centers of nearby siblings. Enter exact X, Y, width and height in the inspector. Backward and Forward change stacking or flow order. Coordinates are relative to the parent. Palette buttons, the tree, geometry fields and the parent selector support keyboard input. On touchscreens tap a palette item and move it on the canvas.
 
-Add a Container. When a container is selected, new nodes become its children. The Parent selector reparents existing nodes. Fixed layout uses coordinates. Row and Column use child order, a gap and cross-axis alignment. Grow to fill distributes surplus length. Select Row or Column on the view itself for a responsive root.
+Add a Container. When a container is selected, new nodes become its children. The Parent selector reparents existing nodes. Fixed layout uses coordinates. Row and Column use child order, a gap and cross-axis alignment. Grow to fill distributes surplus length. Row and Column roots in Details and Settings can use extra space in the dialog.
 
-Use the Details and Settings tabs to create optional views. All node IDs must be unique across every view and container in the project. IDs begin with a Latin letter and allow letters, digits and underscores. Update Python references when renaming nodes. Reusing an old ID reconnects that node to retained instance properties for the ID. Events from any view update the same instance. The arrow in the card header opens Details. The ⋯ menu opens Settings alongside individual appearance and execution options.
+Use the Details and Settings tabs to create optional views. All node IDs must be unique across every view and container in the project. IDs begin with a Latin letter and allow letters, digits and underscores. Update Python references when renaming nodes. Reusing an old ID reconnects that node to retained instance properties for the ID. Events from any view update the same instance. Select Manage widgets to show each card’s title and controls over its content. The arrow opens Details. The ⋯ menu opens Settings alongside individual appearance and execution options.
 
 ## Author a folder by hand
 

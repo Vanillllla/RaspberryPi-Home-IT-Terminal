@@ -28,7 +28,7 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Откройте http://localhost:5173 в браузере Windows. Кнопка «+ Виджет» открывает библиотеку, «Создать виджет» — конструктор и редактор существующих проектов. Через настройки панели доступны русский и английский языки. Ctrl + ←/→ переключает столы, ручка на карточке позволяет её переместить. Для сенсорного ввода поддерживаются свайп и удержание. Оба сервиса можно остановить через Ctrl+C. Для повторного запуска нужны только две команды запуска.
+Откройте http://localhost:5173 в браузере Windows. Кнопка «+ Виджет» открывает библиотеку, «Создать виджет» — конструктор и редактор существующих проектов. Через настройки панели доступны русский и английский языки. Ctrl + ←/→ переключает столы. Кнопка «Управление виджетами» показывает ручки перетаскивания и меню поверх карточек. Для сенсорного ввода поддерживаются свайп и удержание. Оба сервиса можно остановить через Ctrl+C. Для повторного запуска нужны только две команды запуска.
 
 ### Архитектура
 
@@ -88,7 +88,7 @@ Start the frontend in the second terminal:
 npm --prefix frontend run dev
 ```
 
-Open http://localhost:5173 in a Windows browser. + Widget opens the library. Create widget opens the designer for new and existing projects. Panel settings switches between English and Russian. Use Ctrl + Left/Right or swipe to switch desktops. Use the card handle to move an instance. Stop services with Ctrl+C. Subsequent sessions require just the two start commands.
+Open http://localhost:5173 in a Windows browser. + Widget opens the library. Create widget opens the designer for new and existing projects. Panel settings switches between English and Russian. Use Ctrl + Left/Right or swipe to switch desktops. Select Manage widgets to show drag handles and menus over the cards. Stop services with Ctrl+C. Subsequent sessions require just the two start commands.
 
 ### Project layout
 

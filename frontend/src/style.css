@@ -78,8 +78,7 @@ button:disabled { opacity: .6; cursor: wait; }
 h1, h2 { margin: 0; line-height: 1.15; }
 h1 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); }
 .add { justify-self: end; padding-inline: 1.4rem; }
-.widget-card-slot { padding: 3px; }
-.widget-card { display: flex; flex-direction: column; overflow: clip; position: relative; height: 100%; container-type: inline-size; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: var(--radius); padding: 1px clamp(8px, 1vw, 16px) .4rem; }
+.widget-card { display: flex; flex-direction: column; position: relative; height: 100%; container-type: inline-size; overflow-wrap: anywhere; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); }
 .handle { display: flex; align-items: center; padding: 0; border: 0; background: transparent; gap: .65rem; cursor: grab; touch-action: none; user-select: none; }
 .grip { color: var(--muted); font-size: 1.4rem; }
 dialog { width: min(450px,94vw); max-height: 90dvh; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem; background: var(--surface); color: var(--text); }
@@ -93,8 +92,8 @@ dialog::backdrop { background: var(--backdrop); }
 .page-track { height: 100%; position: relative; }
 .page { position: relative; height: 100%; display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .page.adjacent { position: absolute; top: 0; pointer-events: none; }
-.card-heading { flex: none; display: flex; align-items: center; gap: min(.3rem, 1cqw); font-weight: 550; user-select: none; }
-.card-heading button { flex: 0 0 min(44px, 27%); min-height: 36px; padding: 0; }
+.card-heading { position: absolute; inset: 3px 3px auto; z-index: 1; display: flex; align-items: center; gap: min(.3rem, 1cqw); font-weight: 550; user-select: none; pointer-events: none; }
+.card-heading button { flex: 0 0 min(44px, 27%); min-height: 36px; padding: 0; background: var(--surface); border: 1px solid var(--line); pointer-events: auto; }
 .card-heading .handle { justify-content: center; }
 .card-title { flex: 1; min-width: 0; }
 .card-title > span {
@@ -112,7 +111,7 @@ dialog::backdrop { background: var(--backdrop); }
 .tile, .grid-target, .drop { position: absolute; top: 0; left: 0; translate: var(--x) var(--y); }
 .tile { transition: translate 180ms ease-out, scale 150ms ease-out; }
 .tile:focus-within, .tile.selected { z-index: 2; }
-.tile.selected article { border-color: var(--accent); }
+.tile.selected article { outline: 1px solid var(--accent); }
 .tile.lifted { z-index: 4; translate: var(--free-x) var(--free-y); scale: 1.05; transition: scale 150ms ease-out; }
 .tile.lifted article { cursor: grabbing; user-select: none; box-shadow: 0 9px 20px var(--shadow); }
 .tile.lifted .handle { cursor: grabbing; }
@@ -142,6 +141,7 @@ dialog::backdrop { background: var(--backdrop); }
 [data-palette="orange"] { --tint: #f18a33; }
 
 .widget-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.widget-card .engine-error { position: absolute; inset: auto 0 0; max-height: min(4rem, 100%); background: var(--surface); }
 .widget-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
 .widget-scroll::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 999px; }
 @supports not selector(::-webkit-scrollbar) {

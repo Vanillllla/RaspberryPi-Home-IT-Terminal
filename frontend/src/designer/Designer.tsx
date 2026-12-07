@@ -8,16 +8,14 @@ import { Workspace } from './Workspace'
 import { LogicEditor, handlerNames } from './Logic'
 import { ProjectPanel } from './ProjectPanel'
 import { Help } from './Help'
-import { WidgetCard } from '../WidgetCard'
 import './designer.css'
 
 type Tab = 'design' | 'python' | 'project' | 'help' | 'preview'
 type PreviewState = { token: string | null; properties: Properties }
 const viewNames: ViewName[] = ['widget','details','settings']
 
-function Preview({ project, name, library, cellSize }: { project: Project; name: ViewName; library: Library; cellSize: number }) {
+function Preview({ project, name, library }: { project: Project; name: ViewName; library: Library }) {
   const w = useWords()
-  const { language } = useTranslation()
   const current = useRef<PreviewState>({ properties: {}, token: null })
   const [snapshot, setSnapshot] = useState(current.current)
   const [error, setError] = useState('')
@@ -28,24 +26,17 @@ function Preview({ project, name, library, cellSize }: { project: Project; name:
       current.current = next; setSnapshot(next); setError('')
     })
   }
-  const view = project.views[name] && <FitView project={project} name={name} library={library}
-    properties={events.properties(0, snapshot.properties)} send={e => run(e)} />
   return <section className="preview-area"><div className="subbar"><strong>{w('Тестовый экземпляр', 'Test instance')}</strong>
     {project.execution.handler && <button onClick={() => run(undefined, true)}>{w('Выполнить периодический обработчик', 'Run periodic handler')}</button>}
     {Object.keys(project.events).map(key => <button key={key} onClick={() => run({ name: key })}>{key}</button>)}</div>
     {error && <p role="alert">{error}</p>}
-    {view ? <div className={'preview-view' + (name === 'widget' ? ' preview-widget' : '')}>
-      {name === 'widget' ? <div className="widget-card-slot" style={{ width: project.width * cellSize, height: project.height * cellSize }}>
-        <WidgetCard appearance={project.appearance} defaultTitle={project.name[language]} hasDetails={Boolean(project.views.details)}>
-          {view}
-        </WidgetCard>
-      </div> : view}
-    </div> : <p>{w('Представление отсутствует', 'View is absent')}</p>}
+    {project.views[name] ? <div className="preview-view"><FitView project={project} name={name} library={library}
+      properties={events.properties(0, snapshot.properties)} send={e => run(e)} /></div> : <p>{w('Представление отсутствует', 'View is absent')}</p>}
   </section>
 }
 
-export function Designer({ catalog, library, refresh, setBusy, dirty, cellSize }: {
-  catalog: State; library: Library; refresh: () => Promise<State>; setBusy: (v: boolean) => void; dirty: RefObject<boolean>; cellSize: number
+export function Designer({ catalog, library, refresh, setBusy, dirty }: {
+  catalog: State; library: Library; refresh: () => Promise<State>; setBusy: (v: boolean) => void; dirty: RefObject<boolean>
 }) {
   const { language } = useTranslation(), w = useWords()
   const editor = useRef<HTMLDivElement>(null)
@@ -124,13 +115,13 @@ export function Designer({ catalog, library, refresh, setBusy, dirty, cellSize }
       {(tab === 'design' || tab === 'preview') && <div className="view-tabs">{viewNames.map(k =>
         <button key={k} aria-pressed={name === k} onClick={() => { setName(k); select('') }}>{viewLabels[k][language]}</button>)}</div>}
       {tab === 'design' && (project.views[name] ? <Workspace key={name} project={project} name={name} library={library}
-        selected={selected} select={select} edit={edit} jump={jump} cellSize={cellSize} /> : <div className="empty-view">
+        selected={selected} select={select} edit={edit} jump={jump} /> : <div className="empty-view">
         <button onClick={() => edit({ ...project, views: { ...project.views, [name]: newView() } })}>
           {w('Создать представление', 'Create view')} · {viewLabels[name][language]}</button></div>)}
       {tab === 'python' && <LogicEditor source={project.source} update={source => edit({ ...project, source })} target={target} check={() => check()} />}
       {tab === 'project' && <ProjectPanel project={project} edit={edit} saved={revision !== null} jump={jump} />}
       {tab === 'help' && <Help library={library} operations={catalog.operations} />}
-      {tab === 'preview' && <Preview project={project} name={name} library={library} cellSize={cellSize} />}
+      {tab === 'preview' && <Preview project={project} name={name} library={library} />}
       {Object.keys(catalog.diagnostics).length > 0 && <details><summary>{w('Ошибки модулей', 'Module errors')}</summary>
         {Object.entries(catalog.diagnostics).map(([key,v]) => <p key={key}>{key} · {v}</p>)}</details>}
       <datalist id="known-handlers">{handlerNames(project.source).map(fn => <option key={fn}>{fn}</option>)}</datalist>

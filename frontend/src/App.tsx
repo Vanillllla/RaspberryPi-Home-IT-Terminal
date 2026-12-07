@@ -4,7 +4,7 @@ import { api, type Desktop } from './api'
 import { useSharedState } from './sync'
 import { FitView } from './engine/Renderer'
 import { useElementEvents } from './engine/useElementEvents'
-import { CELL, type WidgetInstance, type ViewName, type Signal } from './engine/model'
+import type { WidgetInstance, ViewName, Signal } from './engine/model'
 import { DesktopNavigation } from './DesktopNavigation'
 import { DesktopPager } from './DesktopPager'
 import { InstanceSettings } from './InstanceSettings'
@@ -42,7 +42,7 @@ export function App() {
   const w = useWords()
   const dirty = useRef(false)
   const [rows, setRows] = useState(1)
-  const [cellSize, setCellSize] = useState(CELL)
+  const [showWidgetControls, setShowWidgetControls] = useState(false)
   const [transfer, setTransfer] = useState<{ id: number; desktop_id: number; slot: number } | null>(null)
   const [busy, setBusy] = useState(false)
   const events = useElementEvents(setError)
@@ -199,6 +199,10 @@ export function App() {
           </button>
           <h1 title={desktopName(desktop, t)}>{desktopName(desktop, t)}</h1>
           <div className="widget-buttons" inert={drawerOpen}>
+            <button className={showWidgetControls ? 'primary' : undefined} aria-pressed={showWidgetControls}
+              onClick={() => setShowWidgetControls(shown => !shown)}>
+              {t('Управление виджетами')}
+            </button>
             <button disabled={busy} onClick={() => setPanel({ mode: 'builder' })}>{t('Создать виджет')}</button>
             <button className="primary add" onClick={() => setPanel({ mode: 'add' })}>{t('+ Виджет')}</button>
           </div>
@@ -208,7 +212,7 @@ export function App() {
             <Grid details={w => projects.get(w.project_id)?.views.details ? () => setPanel({ mode: 'Details', id: w.id }) : undefined} columns={data.columns} maxRows={data.max_rows} reportRows={page.id === desktop.id ? setRows : undefined} interactive={interactive && !busy} widgets={transfer ? tiles.map(w => w.id === transfer.id ? { ...w, ...transfer } : w) : tiles}
               desktop={page} desktops={data.desktops}
               title={defaultTitle}
-              reportCellSize={page.id === desktop.id ? setCellSize : undefined}
+              showControls={showWidgetControls}
               openActions={id => setPanel({ mode: 'actions', id })}
               move={moveWidget}
               render={w => view(w, 'widget')} />
@@ -321,7 +325,7 @@ export function App() {
         }
       }}>
       <Suspense fallback={<p aria-busy="true">…</p>}>
-        <Designer catalog={data} library={library} refresh={reload} setBusy={setBusy} dirty={dirty} cellSize={cellSize} />
+        <Designer catalog={data} library={library} refresh={reload} setBusy={setBusy} dirty={dirty} />
       </Suspense>
     </Modal>}
     {panel?.mode === 'add' && data && desktop && <Modal title={t('Добавить виджет')} close={() => { setError(''); setPanel(null) }}>

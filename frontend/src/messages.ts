@@ -12,6 +12,7 @@ export const english = {
   "Выполнить": "Run",
   "Действия": "Actions",
   "Действия с виджетом": "Widget actions",
+  "Управление виджетами": "Manage widgets",
   "Добавить виджет": "Add widget",
   "Жёлтый": "Yellow",
   "Загрузка рабочего стола…": "Loading desktop…",
