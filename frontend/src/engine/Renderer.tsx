@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type ReactNode, type Ref } from 'react'
 import type { ElementProps } from './element'
 import { logicalSize, type ElementType, type Item, type Layout, type Project, type Properties, type Published, type Signal, type ViewName } from './model'
 import { useTranslation } from '../i18n'
@@ -78,23 +78,40 @@ export function Surface({ project, name, library, properties = {}, send, design 
 }
 
 /** Scale both axes by one factor. Flow roots can also use surplus width or height. */
-export function FitView(props: Props & { presence?: number }) {
+export function FitView({ presence, planeRef, onScale, children, ...props }: Props & {
+  presence?: number
+  planeRef?: Ref<HTMLDivElement>
+  onScale?: (scale: number) => void
+  children?: ReactNode
+}) {
   const outer = useRef<HTMLDivElement>(null)
   const [area, setArea] = useState({ width: 0, height: 0 })
+  const size = logicalSize(props.project, props.name)
   useLayoutEffect(() => {
     const el = outer.current!
-    const observer = new ResizeObserver(() => setArea({ width: el.clientWidth, height: el.clientHeight }))
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = el
+      setArea(previous => previous.width === width && previous.height === height ? previous : { width, height })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [size.width, size.height])
   useLayoutEffect(() => {
-    if (props.presence) return trackPresence(outer.current!, props.presence)
-  }, [props.presence])
-  const size = logicalSize(props.project, props.name)
+    if (presence) return trackPresence(outer.current!, presence)
+  }, [presence])
   const scale = Math.min(area.width / size.width, area.height / size.height)
   const fluid = props.project.views[props.name]?.layout.mode !== 'fixed'
   const ratio = fluid ? Math.min(scale, 1) : scale
-  return <div ref={outer} className="engine-fit">{ratio > 0 && <div className="engine-plane"
-    style={{ width: fluid ? area.width / ratio : size.width, height: fluid ? area.height / ratio : size.height,
-      transform: 'scale(' + ratio + ')' }}><Surface {...props} /></div>}</div>
+  useLayoutEffect(() => {
+    if (ratio > 0) onScale?.(ratio)
+  }, [ratio, onScale])
+  const width = fluid ? area.width / ratio : size.width
+  const height = fluid ? area.height / ratio : size.height
+  const center = props.name === 'widget' && !fluid
+  return <div ref={outer} className="engine-fit">{ratio > 0 && <div ref={planeRef} className="engine-plane"
+    style={{ width, height, left: center ? (area.width - width * ratio) / 2 : 0,
+      top: center ? (area.height - height * ratio) / 2 : 0,
+      transform: 'scale(' + ratio + ')' }}><Surface {...props} />{children}</div>}</div>
 }

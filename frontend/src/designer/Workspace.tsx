@@ -20,9 +20,9 @@ function IntegerField({ label, value, min = 0, max = 8192, update }: {
     onChange={e => { if (Number.isInteger(e.target.valueAsNumber) && e.target.validity.valid) update(e.target.valueAsNumber) }} /></label>
 }
 
-export function Workspace({ project, name, library, edit, jump, selected, select }: {
+export function Workspace({ project, name, library, edit, jump, selected, select, cellSize }: {
   project: Project; name: ViewName; library: Library; edit: (p: Project) => void; jump: (f: string) => void
-  selected: string; select: (id: string) => void
+  selected: string; select: (id: string) => void; cellSize: number
 }) {
   const { language } = useTranslation()
   const w = useWords()
@@ -85,7 +85,7 @@ export function Workspace({ project, name, library, edit, jump, selected, select
       <span>{size.width} × {size.height} px</span>
       <select aria-label={w('Масштаб', 'Zoom')} value={zoom} onChange={e => setZoom(Number(e.target.value))}>
         {[.25,.5,.75,1,1.25,1.5,2].map(v => <option key={v} value={v}>{v*100}%</option>)}</select></div>
-      <Canvas project={project} name={name} library={library} selected={selected} select={choose} zoom={zoom}
+      <Canvas project={project} name={name} library={library} selected={selected} select={choose} zoom={zoom} cellSize={cellSize}
         move={(id, frame) => patchItem(id, { frame })} add={add} /></section>
     <aside className="design-side inspector"><h3>{w('Инспектор', 'Inspector')}</h3>
       {!item ? <><h4>{w('Представление', 'View')} · {name}</h4>

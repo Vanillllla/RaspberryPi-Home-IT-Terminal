@@ -1,6 +1,6 @@
 import type { Desktop } from './api'
 import { desktopName, useTranslation } from './i18n'
-import { cardAppearance } from './appearance'
+import { WidgetCard } from './WidgetCard'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { widgetControlsSelector } from './widgetControlsSelector'
 import { placementError } from './layout'
@@ -14,6 +14,7 @@ interface Props {
   maxRows: number
   details: (widget: WidgetInstance) => (() => void) | undefined
   reportRows?: (rows: number) => void
+  reportCellSize?: (size: number) => void
   interactive: boolean
   title: (widget: WidgetInstance) => string
   openActions: (id: number) => void
@@ -37,7 +38,7 @@ interface Press {
   dragging: boolean
 }
 
-export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows, reportRows, details, interactive, title, openActions, render, move }: Props) {
+export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows, reportRows, reportCellSize, details, interactive, title, openActions, render, move }: Props) {
   const { t } = useTranslation()
   const board = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -74,6 +75,7 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
   const rows = Math.min(maxRows, Math.max(1, savedRows, crossing ? selected?.height ?? 1 : 1, Math.floor(area.height * columns / preferredWidth)))
   const boardWidth = Math.min(preferredWidth, area.height * columns / rows)
   useLayoutEffect(() => { reportRows?.(rows) }, [reportRows, rows])
+  useLayoutEffect(() => { if (boardWidth > 0) reportCellSize?.(boardWidth / columns) }, [reportCellSize, boardWidth, columns])
 
 
   const press = useRef<Press | null>(null)
@@ -303,41 +305,35 @@ export function Grid({ desktop, desktops, widgets: allWidgets, columns, maxRows,
         style={{ width: boardWidth, aspectRatio: columns + '/' + rows }}>
         <div key={destination.id + '-surface'} className={slide ? 'grid-surface transfer-enter' : 'grid-surface'} />
         {selected && target !== null && <div className="grid-target" style={geometry(target, selected.width, selected.height)} />}
-        {tiles.map(w => <div key={w.id} data-slot={w.slot} data-widget={w.id}
-          data-transfer={slide && w.id !== dragging ? (w.desktop_id === slide.from ? 'exit' : 'enter') : undefined}
-          inert={(crossing || w.desktop_id !== destination.id) && w.id !== dragging}
-          className={'tile' + (dragging === w.id ? ' lifted' : '') + (selected?.id === w.id ? ' selected' : '')}
-          style={geometry(pending?.id === w.id ? pending.slot : w.slot, w.width, w.height,
-            slide?.from === w.desktop_id && w.id !== dragging ? slide.width : boardWidth)}>
-          <article data-palette={cardAppearance(w.appearance).cardPalette} onPointerDownCapture={e => start(e, w)} onPointerMove={e => pointerMove(e, w)}
-            onPointerUp={e => pointerUp(e, w)} onPointerCancel={cancel} onLostPointerCapture={cancel}
-            onContextMenu={e => { if (press.current?.dragging) e.preventDefault() }}
-            onClickCapture={e => {
-              if (e.detail !== 0 && suppressClick.current) {
-                e.preventDefault()
-                e.stopPropagation()
-              }
-            }}>
-            <div className="card-heading">
-              <button className="handle" disabled={!interactive || pending !== null}
-                aria-label={t('Переместить: {title}', { title: title(w) })} aria-pressed={selected?.id === w.id}
-                title={t('Потяните для переноса или нажмите и выберите ячейку')}
-                onClick={() => {
-                  setPicked(picked?.id === w.id ? null : w)
-                  setTarget(null)
-                }}>
-                <span className="grip" aria-hidden="true">⠿</span>
-              </button>
-              {!cardAppearance(w.appearance).hideTitle &&
-                <span className="card-title" title={title(w)}><span data-palette={cardAppearance(w.appearance).titlePalette}>{title(w)}</span></span>}
-              {details(w) && <button className="detail-trigger" aria-label={t('Подробнее')} title={t('Подробнее')}
-                onClick={details(w)}>↗</button>}
-              <button className="widget-actions" aria-label={t('Действия с виджетом')} aria-haspopup="dialog"
-                title={t('Действия с виджетом')} onClick={() => openActions(w.id)}>⋯</button>
-            </div>
-            <div className="widget-scroll">{render(w)}</div>
-          </article>
-        </div>)}
+        {tiles.map(w => {
+          const openDetails = details(w)
+          return <div key={w.id} data-slot={w.slot} data-widget={w.id}
+            data-transfer={slide && w.id !== dragging ? (w.desktop_id === slide.from ? 'exit' : 'enter') : undefined}
+            inert={(crossing || w.desktop_id !== destination.id) && w.id !== dragging}
+            className={'tile widget-card-slot' + (dragging === w.id ? ' lifted' : '') + (selected?.id === w.id ? ' selected' : '')}
+            style={geometry(pending?.id === w.id ? pending.slot : w.slot, w.width, w.height,
+              slide?.from === w.desktop_id && w.id !== dragging ? slide.width : boardWidth)}>
+            <WidgetCard appearance={w.appearance} defaultTitle={title(w)} hasDetails={Boolean(openDetails)}
+              controls={{
+                moveDisabled: !interactive || pending !== null,
+                picked: selected?.id === w.id,
+                move: () => { setPicked(picked?.id === w.id ? null : w); setTarget(null) },
+                details: openDetails,
+                actions: () => openActions(w.id),
+              }}
+              onPointerDownCapture={e => start(e, w)} onPointerMove={e => pointerMove(e, w)}
+              onPointerUp={e => pointerUp(e, w)} onPointerCancel={cancel} onLostPointerCapture={cancel}
+              onContextMenu={e => { if (press.current?.dragging) e.preventDefault() }}
+              onClickCapture={e => {
+                if (e.detail !== 0 && suppressClick.current) {
+                  e.preventDefault()
+                  e.stopPropagation()
+                }
+              }}>
+              {render(w)}
+            </WidgetCard>
+          </div>
+        })}
         {picked !== null && selected && Array.from({ length: columns * rows }, (_, slot) =>
           (crossing || slot !== selected.slot) && fits(selected, slot % columns, Math.floor(slot / columns)) &&
           <button className="drop" key={slot} style={geometry(slot, 1, 1)} aria-label={t('В ячейку {number}', { number: slot + 1 })}

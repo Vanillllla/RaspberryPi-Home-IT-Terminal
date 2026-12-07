@@ -78,7 +78,8 @@ button:disabled { opacity: .6; cursor: wait; }
 h1, h2 { margin: 0; line-height: 1.15; }
 h1 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); }
 .add { justify-self: end; padding-inline: 1.4rem; }
-.tile > article { display: flex; flex-direction: column; overflow: clip; position: relative; height: 100%; container-type: inline-size; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: var(--radius); padding: 1px clamp(8px, 1vw, 16px) .4rem; }
+.widget-card-slot { padding: 3px; }
+.widget-card { display: flex; flex-direction: column; overflow: clip; position: relative; height: 100%; container-type: inline-size; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: var(--radius); padding: 1px clamp(8px, 1vw, 16px) .4rem; }
 .handle { display: flex; align-items: center; padding: 0; border: 0; background: transparent; gap: .65rem; cursor: grab; touch-action: none; user-select: none; }
 .grip { color: var(--muted); font-size: 1.4rem; }
 dialog { width: min(450px,94vw); max-height: 90dvh; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem; background: var(--surface); color: var(--text); }
@@ -109,7 +110,7 @@ dialog::backdrop { background: var(--backdrop); }
 .grid-surface { position: absolute; inset: 0; }
 .grid-surface, .tile, .widget-scroll { touch-action: pan-y pinch-zoom; }
 .tile, .grid-target, .drop { position: absolute; top: 0; left: 0; translate: var(--x) var(--y); }
-.tile { padding: 3px; transition: translate 180ms ease-out, scale 150ms ease-out; }
+.tile { transition: translate 180ms ease-out, scale 150ms ease-out; }
 .tile:focus-within, .tile.selected { z-index: 2; }
 .tile.selected article { border-color: var(--accent); }
 .tile.lifted { z-index: 4; translate: var(--free-x) var(--free-y); scale: 1.05; transition: scale 150ms ease-out; }
