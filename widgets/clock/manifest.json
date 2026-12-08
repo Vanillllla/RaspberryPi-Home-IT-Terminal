@@ -1,0 +1,44 @@
+{
+  "apiVersion": 1,
+  "id": "clock",
+  "version": "1.0.0",
+  "name": {"ru": "Часы и дата", "en": "Clock and date"},
+  "description": {
+    "ru": "Крупные часы, день недели и дата. Часовой пояс и секунды настраиваются отдельно для каждой карточки.",
+    "en": "Large clock, weekday and date. Set the time zone and seconds separately for each card."
+  },
+  "width": 3,
+  "height": 2,
+  "appearance": {"hideTitle": true, "cardPalette": "black"},
+  "dependencies": {"elements": ["clock-face"]},
+  "settings": {
+    "timeZone": {
+      "type": "choice",
+      "default": "local",
+      "label": {"ru": "Часовой пояс", "en": "Time zone"},
+      "description": {"ru": "Местное время берётся из настроек устройства", "en": "Local time follows the device settings"},
+      "options": ["local", "UTC", "Europe/Moscow", "Europe/London", "America/New_York", "Asia/Tokyo"],
+      "optionLabels": {
+        "local": {"ru": "Местное время", "en": "Local time"},
+        "Europe/Moscow": {"ru": "Москва", "en": "Moscow"},
+        "Europe/London": {"ru": "Лондон", "en": "London"},
+        "America/New_York": {"ru": "Нью-Йорк", "en": "New York"},
+        "Asia/Tokyo": {"ru": "Токио", "en": "Tokyo"}
+      }
+    },
+    "showSeconds": {
+      "type": "boolean",
+      "default": true,
+      "label": {"ru": "Показывать секунды", "en": "Show seconds"}
+    }
+  },
+  "events": {"settingsChanged": "update_display"},
+  "views": {
+    "widget": {
+      "nodes": [
+        {"id": "clock", "type": "clock-face", "frame": {"x": 0, "y": 0, "w": 288, "h": 192}}
+      ]
+    }
+  },
+  "logic": "logic/main.py"
+}

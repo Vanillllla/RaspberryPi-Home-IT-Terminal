@@ -1,0 +1,33 @@
+{
+  "apiVersion": 1,
+  "id": "clock-face",
+  "version": "1.0.0",
+  "name": {"ru": "Циферблат", "en": "Digital clock"},
+  "description": {
+    "ru": "Крупное время, день недели и дата в выбранном часовом поясе",
+    "en": "Large time display, weekday and date in the selected time zone"
+  },
+  "defaultFrame": {"x": 0, "y": 0, "w": 288, "h": 192},
+  "properties": {
+    "timeZone": {
+      "type": "choice",
+      "default": "local",
+      "label": {"ru": "Часовой пояс", "en": "Time zone"},
+      "description": {"ru": "Местное время берётся из настроек устройства", "en": "Local time follows the device settings"},
+      "options": ["local", "UTC", "Europe/Moscow", "Europe/London", "America/New_York", "Asia/Tokyo"],
+      "optionLabels": {
+        "local": {"ru": "Местное время", "en": "Local time"},
+        "Europe/Moscow": {"ru": "Москва", "en": "Moscow"},
+        "Europe/London": {"ru": "Лондон", "en": "London"},
+        "America/New_York": {"ru": "Нью-Йорк", "en": "New York"},
+        "Asia/Tokyo": {"ru": "Токио", "en": "Tokyo"}
+      }
+    },
+    "showSeconds": {
+      "type": "boolean",
+      "default": true,
+      "label": {"ru": "Показывать секунды", "en": "Show seconds"}
+    }
+  },
+  "events": {}
+}
