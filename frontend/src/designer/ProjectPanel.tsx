@@ -56,6 +56,15 @@ export function ProjectPanel({ project: p, edit, saved, jump }: Props) {
         edit({ ...p, settings: { ...p.settings, [key]: { type: kind, label: { en: key, ru: key }, default: defaults[kind] } } }); setKey('')
       }}>{w('Добавить параметр', 'Add parameter')}</button>
     </fieldset>
+    <fieldset><legend>{w('Память виджета', 'Widget memory')}</legend>
+      <label>{w('Наборы данных для чтения из интерфейса', 'Datasets readable by the interface')}
+        <input key={p.id} defaultValue={(p.datasets ?? []).join(', ')} placeholder={w('Имена через запятую', 'Comma-separated names')}
+          pattern="\s*([A-Za-z][A-Za-z0-9_]{0,63}\s*(,\s*[A-Za-z][A-Za-z0-9_]{0,63}\s*)*)?"
+          onBlur={e => {
+            if (!e.currentTarget.validity.valid) return
+            const datasets = [...new Set(e.currentTarget.value.split(',').map(s => s.trim()).filter(Boolean))]
+            if (datasets.join(',') !== (p.datasets ?? []).join(',')) edit({ ...p, datasets })
+          }} /></label></fieldset>
     <fieldset><legend>{w('Зависимости', 'Dependencies')}</legend>{(['python','host'] as const).map(k =>
       <label key={k}>{k === 'python' ? 'Python' : w('Возможности хоста', 'Host capabilities')}
         <input defaultValue={p.dependencies[k].join(', ')} placeholder={w('Через запятую', 'Comma separated')}

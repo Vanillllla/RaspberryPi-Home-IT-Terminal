@@ -1,0 +1,4 @@
+.segmented-meter { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.segmented-caption { display: flex; align-items: baseline; justify-content: space-between; gap: .3em; font-size: 13px; font-weight: 650; line-height: 1; }
+.segmented-caption strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.segmented-meter svg { display: block; width: 100%; height: 9px; overflow: visible; pointer-events: none; }

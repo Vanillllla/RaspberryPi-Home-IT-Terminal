@@ -70,13 +70,14 @@ class EngineTest(unittest.TestCase):
 
     def test_empty_and_faulty_modules_are_isolated(self):
         widget = self.widget()
+        installed = {p["id"] for p in self.snapshot()["projects"]}
         self.stop()
         (catalog.WIDGETS / "signal-lab").rename(self.root / "signal")
         (catalog.ELEMENTS / "button" / "manifest.json").write_text("invalid")
         self.restart()
         self.assertEqual(self.instance(widget)["project_id"], "signal-lab")
         self.assertIn("elements/button", self.snapshot()["diagnostics"])
-        self.assertEqual(len(self.snapshot()["projects"]), 3)
+        self.assertEqual({p["id"] for p in self.snapshot()["projects"]}, installed - {"signal-lab"})
         self.stop()
         shutil.rmtree(catalog.WIDGETS)
         shutil.rmtree(catalog.ELEMENTS)
@@ -415,3 +416,76 @@ def second(ctx):
         with storage.database() as conn:
             record = conn.execute("SELECT count(*),min(value),max(value) FROM samples WHERE widget_id=?", (w,)).fetchone()
         self.assertEqual(tuple(record), (3600, 2, 3601))
+
+    def test_instance_memory_is_atomic_private_and_isolated_in_preview(self):
+        draft = self.project("gauge-lab")
+        draft["project"]["datasets"] = ["readings"]
+        draft["project"]["source"] = """def advance(ctx):
+    state = ctx.recall("state", {"count": 0})
+    ctx.remember("state", {"count": state["count"] + 1})
+    n = ctx.recall("state")["count"]
+    ctx.remember("readings", n, at=n, partition="one")
+    ctx.forget_before("readings", n)
+    assert ctx.recall("readings", at=n - 1, partition="one") is None
+    ctx.set("advance", "enabled", True)
+    if n == 3:
+        raise ValueError("abort")
+"""
+        self.save(draft)
+        a, b = self.widget("gauge-lab"), self.widget("gauge-lab")
+        def points(widget):
+            return self.client.get(f"/api/widgets/{widget}/datasets/readings", params={"partition": "one"}).json()
+
+        self.send(a, "onClick", "advance")
+        self.send(a, "onClick", "advance")
+        self.send(a, "onClick", "advance", status=422)
+        self.assertEqual(points(a), [[2, 2]])
+        self.assertEqual(points(b), [])
+        self.assertEqual(self.client.get(f"/api/widgets/{a}/datasets/state").status_code, 404)
+        self.assertNotIn("readings", self.instance(a)["properties"])
+        self.restart()
+        self.assertEqual(points(a), [[2, 2]])
+        body = {"project": draft["project"], "event": {"element": "advance", "name": "onClick"}}
+        preview = self.client.post("/api/preview", json=body).json()
+        token = preview["token"]
+        self.assertEqual(self.client.get(f"/api/preview/{token}/datasets/readings?partition=one").json(), [[1, 1]])
+        self.assertEqual(self.client.get(f"/api/preview/{token}/datasets/state").status_code, 404)
+        self.assertEqual(points(a), [[2, 2]])
+        self.assertEqual(self.client.delete(f"/api/widgets/{a}").status_code, 200)
+        with storage.database() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM widget_memory WHERE widget_id=?", (a,)).fetchone()[0], 0)
+
+    def test_monitor_rolling_windows_missing_data_and_restart(self):
+        draft = self.project("resource-monitor")
+        project = draft["project"]
+        project["execution"]["mode"] = "event"
+        project["events"]["exercise"] = "exercise"
+        project["source"] += """
+def exercise(ctx):
+    day = 86400
+    now = 40 * day
+    record(ctx, "returnedHost", now - 31 * day, 88, 88)
+    record(ctx, "returnedHost", now - 5 * day, 90, 90)
+    for offset in (-31 * day, -29 * day, -6 * day, -23 * 3600, -1800):
+        record(ctx, "local", now + offset, 40, 60)
+    for offset, cpu, ram in ((0, 20, None), (6, 40, 30), (12, 0, 60), (13, None, None)):
+        record(ctx, "local", now + offset, cpu, ram)
+"""
+        self.save(draft)
+        widget = self.widget("resource-monitor")
+        self.send(widget, "exercise")
+        url = f"/api/widgets/{widget}/datasets/"
+        def data(period, partition="local"):
+            return self.client.get(url + period, params={"partition": partition}).json()
+
+        month = data("month")
+        self.assertEqual([len(data(period)) for period in ("hour", "day", "week", "month")], [3, 3, 4, 5])
+        self.assertEqual(len(data("month", "returnedHost")), 1)
+        self.assertEqual(data("hour", "returnedHost"), [])
+        self.assertEqual(data("hour")[-2][1]["cpu"], [60, 2])
+        self.assertEqual(data("hour")[-2][1]["ram"], [30, 1])
+        self.assertEqual(month[-1][1]["cpu"], [60, 3])
+        self.assertEqual(month[-1][1]["ram"], [90, 2])
+        self.assertEqual(month, data("month"))
+        self.restart()
+        self.assertEqual(month, data("month"))

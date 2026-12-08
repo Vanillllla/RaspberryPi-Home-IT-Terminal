@@ -47,6 +47,7 @@ export function InstanceSettings({ widget, project, children, saved }: {
         {fields.map(([key, spec]) => <div key={key}>
           <ValueField name={key} spec={spec} value={Object.hasOwn(settings, key) ? settings[key] : base.settings[key] ?? spec.default}
             change={val => { startEdit(); setSettings({ ...settings, [key]: val }) }} />
+          {spec.description?.[language] && <small>{spec.description[language]}</small>}
           {spec.type === 'secret' && base.configuredSecrets.includes(key) && <small>{w('Секрет сохранён', 'Secret configured')}</small>}
           {spec.type === 'secret' && <button type="button" onClick={() => { startEdit(); setSettings({ ...settings, [key]: null }) }}>
             {w('Очистить', 'Clear')} · {spec.label[language]}</button>}</div>)}</fieldset>}

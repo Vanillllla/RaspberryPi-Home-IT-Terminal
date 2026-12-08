@@ -76,6 +76,21 @@ def measure(ctx):
     ctx.set("plot", "points", ctx.history("signal", 240), persist=True)
 ```
 
+## Instance memory
+
+Use `ctx.remember(name, value)` and `ctx.recall(name, default=None)` to retain JSON state in SQLite across calls and restarts. Each instance owns its memory. A value can occupy up to 256 KiB. Names begin with a Latin letter and contain up to 64 letters, digits or underscores. Edit a retrieved object locally and write it back. An absent record returns the supplied default.
+
+Both methods accept the keyword arguments `at` (non-negative integer Unix seconds up to 2⁵³−1, default 0) and `partition` (a string of up to 128 characters, default empty). Writing to the same address replaces the value. `ctx.forget_before(name, before)` deletes entries strictly older than the cutoff across all partitions of that name. Reads see earlier operations within the handler. Memory, properties and settings commit in one transaction on success. Deleting the instance removes its memory. Preview keeps separate temporary memory for its session.
+
+```python
+def count(ctx):
+    state = ctx.recall("stats", {"visits": 0})
+    state["visits"] += 1
+    ctx.remember("stats", state)
+```
+
+Memory is private to server-side Python by default. To expose a series, declare its name in the manifest’s `datasets` array or in **Project → Widget memory**. An element calls `readDataset?.("hour", {partition, since, limit, signal})` from its React props. It receives `[at, value]` pairs in ascending time order. The default is the latest 512 records, with a maximum of 3600 per request. The cutoff `since` is inclusive. Declared datasets are readable by trusted-network clients. Store integration credentials in settings of type `secret`. The widget chooses its write cadence, aggregation and retention.
+
 ## HTTP, assets and integrations
 
 Python makes HTTP requests from the host. This example assumes an endpoint setting and a JSON response containing temperature. Set a timeout below the invocation deadline.

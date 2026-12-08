@@ -1,7 +1,7 @@
 {
   "apiVersion": 1,
   "id": "button",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "ru": "Кнопка",
     "en": "Button"
@@ -33,6 +33,28 @@
         "en": "Enabled"
       },
       "default": true
+    },
+    "action": {
+      "type": "choice",
+      "default": "event",
+      "options": [
+        "event",
+        "details"
+      ],
+      "optionLabels": {
+        "event": {
+          "ru": "Вызвать событие",
+          "en": "Emit event"
+        },
+        "details": {
+          "ru": "Открыть подробнее",
+          "en": "Open details"
+        }
+      },
+      "label": {
+        "ru": "Действие",
+        "en": "Action"
+      }
     }
   },
   "events": {

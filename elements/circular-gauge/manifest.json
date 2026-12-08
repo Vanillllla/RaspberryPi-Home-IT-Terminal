@@ -1,7 +1,7 @@
 {
   "apiVersion": 1,
   "id": "circular-gauge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "ru": "Круговая шкала",
     "en": "Circular gauge"
@@ -65,6 +65,30 @@
         "en": "Enabled"
       },
       "default": true
+    },
+    "available": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ru": "Есть показание",
+        "en": "Reading available"
+      }
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ru": "Только показания",
+        "en": "Read only"
+      }
+    },
+    "unit": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ru": "Единица измерения",
+        "en": "Unit"
+      }
     }
   },
   "events": {

@@ -74,7 +74,8 @@ export function Workspace({ project, name, library, edit, jump, selected, select
       <input type="search" aria-label={w('Поиск элементов', 'Search elements')} placeholder={w('Найти элемент', 'Find element')}
         value={search} onChange={e => setSearch(e.target.value)} />
       <div className="palette">{[...library.values()].filter(e =>
-        (e.id + e.name[language] + e.description[language]).toLowerCase().includes(search.toLowerCase())).map(e =>
+        [e.id, e.name.ru, e.name.en, e.description[language]].join(' ').toLowerCase().replace(/[-\s]+/g, ' ')
+          .includes(search.trim().toLowerCase().replace(/[-\s]+/g, ' '))).map(e =>
         <button key={e.id} draggable onDragStart={event => event.dataTransfer.setData('application/x-terminal-element', e.id)}
           title={e.description[language]} onClick={() => add(e.id)}>{e.name[language]}</button>)}</div>
       <h3>{w('Дерево элементов', 'Element tree')}</h3>

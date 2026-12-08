@@ -1,0 +1,37 @@
+{
+  "apiVersion": 1, "id": "resource-monitor", "version": "1.0.0",
+  "name": {"ru": "Монитор ресурсов Linux", "en": "Linux resource monitor"},
+  "description": {"ru": "Температуры и загрузка Linux-компьютера. Хранит историю CPU и RAM за последние 30 дней.", "en": "Temperatures and usage of a Linux machine. Keeps 30 days of CPU and RAM history."},
+  "width": 4, "height": 2,
+  "appearance": {"hideTitle": true, "cardPalette": "black"},
+  "execution": {"mode": "background", "interval": 10, "handler": "poll"},
+  "dependencies": {"elements": ["button", "circular-gauge", "machine-status", "resource-history", "segmented-meter", "switch"]},
+  "datasets": ["hour", "day", "week", "month"],
+  "settings": {
+    "collectorUrl": {"type": "string", "default": "", "label": {"ru": "Адрес сборщика Linux", "en": "Linux collector URL"},
+      "description": {"ru": "Пусто — компьютер панели. Для другой машины укажите URL, например http://10.77.77.15:9765/metrics.", "en": "Leave blank for the dashboard host. For another machine, enter its URL, e.g. http://10.77.77.15:9765/metrics."}},
+    "showGpu": {"type": "boolean", "default": false, "label": {"ru": "Показывать GPU (nvidia-smi)", "en": "Show GPUs (nvidia-smi)"}}
+  },
+  "events": {"settingsChanged": "settings_changed"},
+  "strings": {
+    "Charts": {"ru": "Графики", "en": "Charts"},
+    "CPU temp": {"ru": "Темп. CPU", "en": "CPU temp"},
+    "GPU option": {"ru": "Показывать GPU (nvidia-smi)", "en": "Show GPUs (nvidia-smi)"}
+  },
+  "views": {
+    "widget": {"nodes": [
+      {"id": "host", "type": "machine-status", "frame": {"x": 16, "y": 8, "w": 352, "h": 31}},
+      {"id": "temperature", "type": "circular-gauge", "frame": {"x": 13, "y": 42, "w": 114, "h": 110}, "props": {"readOnly": true, "available": false, "label": "CPU temp", "unit": " °C", "color": "#2fb4a5"}},
+      {"id": "cpu", "type": "segmented-meter", "frame": {"x": 139, "y": 49, "w": 139, "h": 42}, "props": {"label": "CPU", "available": false, "color": "#2fb4a5"}},
+      {"id": "ram", "type": "segmented-meter", "frame": {"x": 139, "y": 99, "w": 139, "h": 42}, "props": {"label": "RAM", "available": false, "color": "#e6aa54"}},
+      {"id": "charts", "type": "button", "frame": {"x": 290, "y": 65, "w": 78, "h": 61}, "props": {"text": "Charts", "action": "details"}},
+      {"id": "footer", "type": "machine-status", "frame": {"x": 16, "y": 154, "w": 352, "h": 33}, "props": {"mode": "readings"}}
+    ]},
+    "details": {"width": 312, "height": 404, "layout": {"mode": "column", "align": "stretch", "gap": 8}, "nodes": [
+      {"id": "history", "type": "resource-history", "frame": {"w": 312, "h": 300}, "grow": true},
+      {"id": "gpuSwitch", "type": "switch", "frame": {"w": 312, "h": 44}, "props": {"value": false, "label": "GPU option"}, "events": {"onChange": "toggle_gpu"}},
+      {"id": "detailSensors", "type": "machine-status", "frame": {"w": 312, "h": 36}, "props": {"mode": "readings"}}
+    ]}
+  },
+  "logic": "logic/main.py"
+}

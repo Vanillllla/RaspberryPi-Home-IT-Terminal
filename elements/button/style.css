@@ -1,0 +1,2 @@
+.engine-node > .element-details-button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 3px; font-size: 13px; }
+.element-details-button span { font-size: 19px; line-height: 1; }

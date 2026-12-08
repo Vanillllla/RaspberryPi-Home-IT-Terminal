@@ -89,6 +89,11 @@ def initialize():
                 id INTEGER PRIMARY KEY, widget_id INTEGER NOT NULL REFERENCES widgets ON DELETE CASCADE,
                 series TEXT NOT NULL, time REAL NOT NULL, value REAL NOT NULL)""")
             conn.execute("CREATE INDEX IF NOT EXISTS sample_lookup ON samples(widget_id, series, id)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS widget_memory (
+                widget_id INTEGER NOT NULL REFERENCES widgets ON DELETE CASCADE,
+                name TEXT NOT NULL, partition TEXT NOT NULL, stamp INTEGER NOT NULL, value TEXT NOT NULL,
+                PRIMARY KEY (widget_id, name, partition, stamp)) WITHOUT ROWID""")
+            conn.execute("CREATE INDEX IF NOT EXISTS memory_expiry ON widget_memory(widget_id, name, stamp)")
             conn.execute("""CREATE TABLE runtime.live (
                 id INTEGER PRIMARY KEY, properties TEXT NOT NULL DEFAULT '{}', error TEXT NOT NULL DEFAULT '')""")
             if conn.execute("SELECT 1 FROM desktops LIMIT 1").fetchone() is None:

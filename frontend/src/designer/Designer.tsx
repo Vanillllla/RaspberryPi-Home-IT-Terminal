@@ -14,7 +14,7 @@ type Tab = 'design' | 'python' | 'project' | 'help' | 'preview'
 type PreviewState = { token: string | null; properties: Properties }
 const viewNames: ViewName[] = ['widget','details','settings']
 
-function Preview({ project, name, library }: { project: Project; name: ViewName; library: Library }) {
+function Preview({ project, name, library, openDetails }: { project: Project; name: ViewName; library: Library; openDetails: () => void }) {
   const w = useWords()
   const current = useRef<PreviewState>({ properties: {}, token: null })
   const [snapshot, setSnapshot] = useState(current.current)
@@ -31,7 +31,8 @@ function Preview({ project, name, library }: { project: Project; name: ViewName;
     {Object.keys(project.events).map(key => <button key={key} onClick={() => run({ name: key })}>{key}</button>)}</div>
     {error && <p role="alert">{error}</p>}
     {project.views[name] ? <div className="preview-view"><FitView project={project} name={name} library={library}
-      properties={events.properties(0, snapshot.properties)} send={e => run(e)} /></div> : <p>{w('Представление отсутствует', 'View is absent')}</p>}
+      properties={events.properties(0, snapshot.properties)} send={e => run(e)} openDetails={project.views.details ? openDetails : undefined}
+      datasetBase={snapshot.token ? '/api/preview/' + snapshot.token + '/datasets' : undefined} /></div> : <p>{w('Представление отсутствует', 'View is absent')}</p>}
   </section>
 }
 
@@ -121,7 +122,7 @@ export function Designer({ catalog, library, refresh, setBusy, dirty }: {
       {tab === 'python' && <LogicEditor source={project.source} update={source => edit({ ...project, source })} target={target} check={() => check()} />}
       {tab === 'project' && <ProjectPanel project={project} edit={edit} saved={revision !== null} jump={jump} />}
       {tab === 'help' && <Help library={library} operations={catalog.operations} />}
-      {tab === 'preview' && <Preview project={project} name={name} library={library} />}
+      {tab === 'preview' && <Preview project={project} name={name} library={library} openDetails={() => setName('details')} />}
       {Object.keys(catalog.diagnostics).length > 0 && <details><summary>{w('Ошибки модулей', 'Module errors')}</summary>
         {Object.entries(catalog.diagnostics).map(([key,v]) => <p key={key}>{key} · {v}</p>)}</details>}
       <datalist id="known-handlers">{handlerNames(project.source).map(fn => <option key={fn}>{fn}</option>)}</datalist>

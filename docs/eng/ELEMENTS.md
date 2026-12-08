@@ -44,3 +44,7 @@ The backend discovers manifests at startup. Vite discovers components at element
 ## Releasing a version
 
 Add properties with defaults. Keep existing property names and semantics stable for installed projects. For incompatible contracts publish a new type ID and explicitly update the projects. After updating, verify the manifest, TypeScript build, two instances and both languages. Registry and reference entries derive from the installed package.
+
+Segmented progress bar (`segmented-meter`) accepts `value`, `minimum`, `maximum`, `segments`, `color`, `label`, `unit` and `available`. Its frame sets the track width and `segments` sets the number of divisions. With a minimum of −20, maximum of 80 and 20 divisions, each segment represents 5 units. A value of 95 fills 23 segments, extending three past the track. A value of −30 displays −20 and an empty track. Leave space on the right for overflow. Missing readings and invalid ranges display a dash.
+
+The `details` action on a button opens the instance’s Details view. A React element can also call `openDetails?.()`. Use `readDataset` to access declared persistent datasets. [Instance memory](PYTHON_API.md#instance-memory)

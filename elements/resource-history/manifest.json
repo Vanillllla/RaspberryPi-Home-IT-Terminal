@@ -1,0 +1,13 @@
+{
+  "apiVersion": 1, "id": "resource-history", "version": "1.0.0",
+  "name": {"ru": "История ресурсов", "en": "Resource history"},
+  "description": {"ru": "Графики загрузки CPU и RAM с выбором периода.", "en": "CPU and RAM usage charts with a period selector."},
+  "defaultFrame": {"w": 360, "h": 300},
+  "properties": {
+    "partition": {"type": "string", "default": "local", "label": {"ru": "Раздел истории компьютера", "en": "Host history partition"}},
+    "updatedAt": {"type": "number", "default": 0, "min": 0, "label": {"ru": "Время опроса (Unix)", "en": "Poll time (Unix)"}},
+    "cpuColor": {"type": "color", "default": "#258f86", "label": {"ru": "Цвет CPU", "en": "CPU color"}},
+    "ramColor": {"type": "color", "default": "#bb792b", "label": {"ru": "Цвет RAM", "en": "RAM color"}}
+  },
+  "events": {}
+}

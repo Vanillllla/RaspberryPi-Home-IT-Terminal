@@ -40,6 +40,7 @@ export interface Project {
   views: { widget: View; details: View | null; settings: View | null }
   settings: Record<string, Property>; execution: { mode: Mode; interval: number; handler: string | null }
   dependencies: { elements: string[]; python: string[]; host: string[] }
+  datasets: string[]
   events: Record<string, string>; strings: Record<string, Label>; source: string
 }
 export type Published = Omit<Project, 'source'> & { revision: string }
@@ -62,7 +63,7 @@ export function newProject(): Project {
     apiVersion: 1, id: 'widget-' + suffix, version: '1.0', author: '', icon: '',
     name: { ru: 'Новый виджет', en: 'New widget' }, description: { ru: '', en: '' }, width: 4, height: 3,
     views: { widget: newView(), details: null, settings: null }, execution: { mode: 'event', interval: 30, handler: null },
-    appearance: {}, settings: {}, events: {}, strings: {}, dependencies: { elements: [], python: [], host: [] }, source: '',
+    appearance: {}, settings: {}, events: {}, strings: {}, datasets: [], dependencies: { elements: [], python: [], host: [] }, source: '',
   }
 }
 

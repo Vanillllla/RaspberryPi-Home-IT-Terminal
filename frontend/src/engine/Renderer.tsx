@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import type { ElementProps } from './element'
+import { Component, lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import type { ElementProps, ReadDataset } from './element'
 import { logicalSize, type ElementType, type Item, type Layout, type Project, type Properties, type Published, type Signal, type ViewName } from './model'
 import { useTranslation } from '../i18n'
 import { trackPresence } from '../sync'
@@ -26,6 +26,7 @@ export interface Design {
 interface Props {
   project: Project | Published; name: ViewName; library: Library
   properties?: Properties; send?: (event: Signal) => void; design?: Design
+  openDetails?: () => void; datasetBase?: string; instanceId?: number
 }
 
 export function layoutStyle(layout: Layout): CSSProperties {
@@ -34,8 +35,19 @@ export function layoutStyle(layout: Layout): CSSProperties {
     alignItems: layout.align === 'stretch' ? 'stretch' : layout.align === 'center' ? 'center' : 'flex-' + layout.align }
 }
 
-export function Surface({ project, name, library, properties = {}, send, design }: Props) {
+export function Surface({ project, name, library, properties = {}, send, design, openDetails, datasetBase, instanceId }: Props) {
   const { language } = useTranslation()
+  const readDataset = useCallback<ReadDataset>(async (key, options = {}) => {
+    const query = new URLSearchParams()
+    if (options.partition) query.set('partition', options.partition)
+    if (options.since !== undefined) query.set('since', String(options.since))
+    if (options.limit !== undefined) query.set('limit', String(options.limit))
+    const response = await fetch(datasetBase + '/' + encodeURIComponent(key) + '?' + query, {
+      cache: 'no-store', signal: options.signal, headers: { 'Accept-Language': language },
+    })
+    if (!response.ok) throw new Error(language === 'ru' ? 'Не удалось прочитать данные' : 'Could not load data')
+    return response.json()
+  }, [datasetBase, language])
   const view = project.views[name]
   if (!view) return null
   function draw(node: Item, parent: Layout) {
@@ -63,7 +75,8 @@ export function Surface({ project, name, library, properties = {}, send, design 
       onPointerDown={design ? e => design.begin(e, node, false) : undefined}>
       {manifest && Tag ? <Boundary key={node.type + manifest.version} fallback={fallback} node={node} live={properties[node.id]}>
         <Suspense fallback={<span aria-busy="true">…</span>}>
-          <Tag id={node.id} properties={effective} language={language}
+          <Tag id={node.id} instanceId={instanceId} properties={effective} language={language}
+            openDetails={design ? undefined : openDetails} readDataset={datasetBase && !design ? readDataset : undefined}
             emit={(event, changes) => { if (!design) send?.({ element: node.id, name: event, changes }) }}
             asset={filename => '/api/projects/' + project.id + '/assets/' + filename.split('/').map(encodeURIComponent).join('/')}>
             {children}

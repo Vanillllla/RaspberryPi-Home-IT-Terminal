@@ -30,6 +30,8 @@ npm --prefix frontend run dev
 
 Откройте http://localhost:5173 в браузере Windows. Кнопка «+ Виджет» открывает библиотеку, «Создать виджет» — конструктор и редактор существующих проектов. Через настройки панели доступны русский и английский языки. Ctrl + ←/→ переключает столы. Кнопка «Управление виджетами» показывает ручки перетаскивания и меню поверх карточек. Для сенсорного ввода поддерживаются свайп и удержание. Оба сервиса можно остановить через Ctrl+C. Для повторного запуска нужны только две команды запуска.
 
+«Монитор ресурсов Linux» показывает температуру CPU, загрузку CPU и RAM и температуры NVIDIA. Кнопка «Графики» открывает историю за час, день, неделю или месяц. Для удалённой машины доступен сборщик на Python. [Настройка и хранение истории](widgets/resource-monitor/README.md#русский)
+
 ### Архитектура
 
 | Каталог | Назначение |
@@ -89,6 +91,8 @@ npm --prefix frontend run dev
 ```
 
 Open http://localhost:5173 in a Windows browser. + Widget opens the library. Create widget opens the designer for new and existing projects. Panel settings switches between English and Russian. Use Ctrl + Left/Right or swipe to switch desktops. Select Manage widgets to show drag handles and menus over the cards. Stop services with Ctrl+C. Subsequent sessions require just the two start commands.
+
+Linux resource monitor shows CPU temperature, CPU and RAM usage, and optional NVIDIA temperatures. **Charts** opens hourly, daily, weekly and monthly history. A Python collector supports remote hosts. [Setup and retention](widgets/resource-monitor/README.md#english)
 
 ### Project layout
 

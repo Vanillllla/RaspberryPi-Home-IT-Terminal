@@ -167,7 +167,8 @@ export function App() {
     if (!project.views[name]) return null
     const visible = name !== 'widget' || (!panel && desktop?.id === widget.desktop_id)
     return <><FitView project={project} name={name} library={library} properties={events.properties(widget.id, widget.properties)}
-      send={e => send(widget, e)} presence={visible ? widget.id : undefined} />
+      send={e => send(widget, e)} presence={visible ? widget.id : undefined} instanceId={widget.id} datasetBase={'/api/widgets/' + widget.id + '/datasets'}
+      openDetails={project.views.details ? () => setPanel({ mode: 'Details', id: widget.id }) : undefined} />
       {widget.error && <small className="engine-error" role="alert">{widget.error}</small>}</>
   }
 

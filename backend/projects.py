@@ -1,11 +1,12 @@
 """Project editing, preview, and atomic placement updates."""
+import json
 import mimetypes
 import secrets
 import time
 from threading import Lock
 from contextlib import ExitStack
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import Field
 
@@ -130,8 +131,10 @@ class Preview(Model):
 
 
 class Session:
-    def __init__(self, revision):
-        self.revision = revision
+    def __init__(self, definition):
+        self.revision = definition.revision
+        self.datasets = definition.project.datasets
+        self.memory = {}
         self.state = PreviewState()
         self.last_use = time.monotonic()
         self.lock = Lock()
@@ -141,7 +144,7 @@ _previews = {}
 _preview_lock = Lock()
 
 
-def preview_session(token, revision):
+def preview_session(token, definition=None):
     now = time.monotonic()
     with _preview_lock:
         for key, session in list(_previews.items()):
@@ -151,9 +154,9 @@ def preview_session(token, revision):
             if len(_previews) >= 64:
                 del _previews[min(_previews, key=lambda key: _previews[key].last_use)]
             token = secrets.token_urlsafe(24)
-            _previews[token] = Session(revision)
+            _previews[token] = Session(definition)
         session = _previews.get(token)
-        if not session or session.revision != revision:
+        if not session or (definition and session.revision != definition.revision):
             raise HTTPException(409, tr("Откройте предпросмотр заново", "Reopen the preview"))
         session.last_use = now
         return token, session
@@ -165,12 +168,13 @@ def preview(body: Preview):
     if not body.event and not body.tick:
         return {"ok": True}
     definition = catalog.Definition(body.project)
-    token, session = preview_session(body.token, definition.revision)
+    token, session = preview_session(body.token, definition)
     with session.lock:
         state = session.state
         event = body.event or runtime.Event(name="tick")
         request = runtime.request_for(definition, event, state.properties, state.settings.copy(), periodic=body.tick)
         request["history"] = state.history
+        request["memory"] = [[*key, value] for key, value in session.memory.items()]
         result = runtime.execute(request)
         for node, prop, value, _ in result["writes"]:
             state.properties.setdefault(node, {})[prop] = value
@@ -179,7 +183,44 @@ def preview(body: Preview):
             points = state.history.setdefault(series, [])
             points.append([at, value])
             del points[:-runtime.HISTORY_LIMIT]
+        for op in result["memory"]:
+            if op[0] == "put":
+                _, name, part, at, value = op
+                session.memory[name, part, at] = value
+            else:
+                _, name, cutoff = op
+                for key in list(session.memory):
+                    if key[0] == name and key[2] < cutoff:
+                        del session.memory[key]
         return {"token": token, "properties": state.properties}
+
+
+def require_dataset(name, names):
+    if name not in names:
+        raise HTTPException(404, tr("Набор данных недоступен", "Dataset unavailable"))
+
+
+@router.get("/widgets/{widget_id}/datasets/{name}")
+def dataset(widget_id: int, name: str, partition: str = Query("", max_length=128),
+            since: int = Query(0, ge=0, le=2**53-1), limit: int = Query(512, ge=1, le=3600)):
+    with storage.database() as conn:
+        row = storage.load_widget(conn, widget_id)
+        require_dataset(name, runtime.require_project(row["project_id"]).project.datasets)
+        rows = conn.execute("""SELECT stamp,value FROM widget_memory
+            WHERE widget_id=? AND name=? AND partition=? AND stamp>=? ORDER BY stamp DESC LIMIT ?""",
+            (widget_id, name, partition, since, limit)).fetchall()
+    return [[stamp, json.loads(value)] for stamp, value in reversed(rows)]
+
+
+@router.get("/preview/{token}/datasets/{name}")
+def preview_dataset(token: str, name: str, partition: str = Query("", max_length=128),
+                    since: int = Query(0, ge=0, le=2**53-1), limit: int = Query(512, ge=1, le=3600)):
+    _, session = preview_session(token)
+    with session.lock:
+        require_dataset(name, session.datasets)
+        points = [(stamp, value) for (key, part, stamp), value in session.memory.items()
+                  if key == name and part == partition and stamp >= since]
+        return sorted(points, key=lambda point: point[0])[-limit:]
 
 
 @router.post("/widgets/{widget_id}/events")

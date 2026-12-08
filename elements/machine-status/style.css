@@ -1,0 +1,13 @@
+.machine-heading, .machine-footer { display: flex; width: 100%; height: 100%; align-items: center; gap: 10px; }
+.machine-heading { justify-content: space-between; }
+.machine-heading strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; letter-spacing: -.025em; }
+.machine-state { flex: none; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.machine-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.machine-state[data-state=online]::before { background: #31b79f; }
+.machine-state:is([data-state=invalid],[data-state=offline])::before { background: #df8740; }
+.machine-footer { border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); overflow: auto; white-space: nowrap; font-size: 13px; }
+.machine-footer time { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.machine-gpu { display: inline-flex; align-items: baseline; gap: 5px; flex: none; }
+.machine-gpu + .machine-gpu { border-inline-start: 1px solid currentColor; padding-inline-start: 9px; }
+.machine-gpu strong { font-variant-numeric: tabular-nums; }
+.gpu-name { font-size: 10px; }

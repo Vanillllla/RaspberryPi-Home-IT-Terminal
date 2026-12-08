@@ -1,0 +1,18 @@
+{
+  "apiVersion": 1, "id": "segmented-meter", "version": "1.0.0",
+  "name": {"ru": "Прогресс-бар (сегментная шкала)", "en": "Segmented progress bar"},
+  "description": {"ru": "Показывает значение в делениях. При превышении максимума цветные деления продолжаются за основную шкалу.", "en": "Displays a reading in segments. Values above the maximum extend the colored segments past the track."},
+  "defaultFrame": {"w": 160, "h": 44},
+  "properties": {
+    "label": {"type": "string", "localized": true, "default": "Level", "label": {"ru": "Подпись", "en": "Label"}},
+    "value": {"type": "number", "default": 60, "label": {"ru": "Значение", "en": "Value"}},
+    "minimum": {"type": "number", "default": 0, "label": {"ru": "Минимум", "en": "Minimum"}},
+    "maximum": {"type": "number", "default": 100, "label": {"ru": "Максимум", "en": "Maximum"}},
+    "segments": {"type": "number", "min": 1, "max": 256, "default": 20, "label": {"ru": "Количество делений", "en": "Segment count"}},
+    "color": {"type": "color", "default": "#239e91", "label": {"ru": "Цвет заполнения", "en": "Fill color"}},
+    "unit": {"type": "string", "default": "%", "label": {"ru": "Единица измерения", "en": "Unit"}},
+    "available": {"type": "boolean", "default": true, "label": {"ru": "Есть показание", "en": "Reading available"}}
+  },
+  "events": {},
+  "strings": {"Level": {"ru": "Уровень", "en": "Level"}}
+}

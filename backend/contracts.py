@@ -153,6 +153,7 @@ class Project(Model):
     appearance: Appearance = Field(default_factory=Appearance)
     execution: Execution = Field(default_factory=Execution)
     dependencies: Dependencies = Field(default_factory=Dependencies)
+    datasets: list[Identifier] = Field(default_factory=list)
     settings: dict[Identifier, Property] = Field(default_factory=dict)
     events: dict[Identifier, Identifier] = Field(default_factory=dict)
     strings: dict[str, Label] = Field(default_factory=dict)

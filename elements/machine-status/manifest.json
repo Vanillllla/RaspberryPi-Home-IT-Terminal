@@ -1,0 +1,15 @@
+{
+  "apiVersion": 1, "id": "machine-status", "version": "1.0.0",
+  "name": {"ru": "Состояние компьютера", "en": "Machine status"},
+  "description": {"ru": "Имя компьютера, состояние опроса и показания видеокарт.", "en": "Host name, collection status and GPU readings."},
+  "defaultFrame": {"w": 352, "h": 36},
+  "properties": {
+    "mode": {"type": "choice", "default": "host", "options": ["host", "readings"], "optionLabels": {"host": {"ru": "Имя и связь", "en": "Host and connection"}, "readings": {"ru": "Датчики и время", "en": "Sensors and time"}}, "label": {"ru": "Содержимое", "en": "Content"}},
+    "host": {"type": "string", "default": "", "label": {"ru": "Имя компьютера", "en": "Host name"}},
+    "status": {"type": "choice", "default": "waiting", "options": ["waiting", "online", "offline", "invalid"], "optionLabels": {"waiting": {"ru": "Ожидание", "en": "Waiting"}, "online": {"ru": "На связи", "en": "Online"}, "offline": {"ru": "Нет связи", "en": "Offline"}, "invalid": {"ru": "Неверный адрес", "en": "Invalid address"}}, "label": {"ru": "Состояние", "en": "Status"}},
+    "updatedAt": {"type": "number", "default": 0, "min": 0, "label": {"ru": "Время опроса (Unix)", "en": "Poll time (Unix)"}},
+    "showGpu": {"type": "boolean", "default": false, "label": {"ru": "Показывать GPU", "en": "Show GPUs"}},
+    "cards": {"type": "json", "default": [], "label": {"ru": "Показания видеокарт", "en": "GPU readings"}}
+  },
+  "events": {}
+}

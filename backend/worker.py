@@ -24,6 +24,7 @@ class Context:
         self._writes = []
         self._settings = {}
         self._samples = []
+        self._memory = []
         self._depth = 0
         self.instance_id = request.get("instance_id")
         self.event = request["event"]
@@ -83,6 +84,46 @@ class Context:
         points.extend([at, value] for key, at, value in self._samples if key == series)
         return points[-limit:]
 
+    @staticmethod
+    def _memory_address(name, at, partition):
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name):
+            raise ValueError("Invalid memory name")
+        if type(at) is not int or not 0 <= at <= 2**53 - 1:
+            raise ValueError("Expected a non-negative integer timestamp")
+        if not isinstance(partition, str) or len(partition) > 128:
+            raise ValueError("Expected a partition of at most 128 characters")
+
+    def recall(self, name, default=None, *, at=0, partition=""):
+        self._memory_address(name, at, partition)
+        for op in reversed(self._memory):
+            if op[1] != name:
+                continue
+            if op[0] == "prune" and at < op[2]:
+                return copy.deepcopy(default)
+            if op[0] == "put" and op[2] == partition and op[3] == at:
+                return copy.deepcopy(op[4])
+        if self.instance_id is None:
+            for key, part, stamp, value in self._r.get("memory", []):
+                if (key, part, stamp) == (name, partition, at):
+                    return copy.deepcopy(value)
+        else:
+            with closing(sqlite3.connect(Path(self._r["db"]).as_uri() + "?mode=ro", uri=True)) as conn:
+                row = conn.execute("""SELECT value FROM widget_memory
+                    WHERE widget_id=? AND name=? AND partition=? AND stamp=?""",
+                    (self.instance_id, name, partition, at)).fetchone()
+            if row is not None:
+                return json.loads(row[0])
+        return copy.deepcopy(default)
+
+    def remember(self, name, value, *, at=0, partition=""):
+        self._memory_address(name, at, partition)
+        checked({"type": "json"}, value)
+        self._memory.append(["put", name, partition, at, copy.deepcopy(value)])
+
+    def forget_before(self, name, before):
+        self._memory_address(name, before, "")
+        self._memory.append(["prune", name, before])
+
     def invoke(self, name, *args):
         op = self._r["operations"][name]
         if len(args) != op["inputs"]:
@@ -117,7 +158,8 @@ def main():
             ctx.set(ctx.event["element"], prop, value)
         if req["handler"]:
             ctx.call(req["handler"])
-        result = json.dumps({"writes": ctx._writes, "settings": ctx._settings, "samples": ctx._samples},
+        result = json.dumps({"writes": ctx._writes, "settings": ctx._settings, "samples": ctx._samples,
+                             "memory": ctx._memory},
                             allow_nan=False)
         if len(result) > 2 << 20:
             raise ValueError("Handler output exceeds 2 MiB")

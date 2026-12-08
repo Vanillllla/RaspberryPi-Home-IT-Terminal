@@ -91,7 +91,7 @@ def execute(req):
     if not req["handler"]:
         event = req["event"]
         return {"writes": [[event["element"], k, v, False] for k, v in event["changes"].items()],
-                "settings": {}, "samples": []}
+                "settings": {}, "samples": [], "memory": []}
     with subprocess.Popen([sys.executable, "-I", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, start_new_session=True) as process:
         try:
@@ -150,6 +150,14 @@ def apply_result(conn, row, result):
         conn.execute("""DELETE FROM samples WHERE widget_id=? AND series=? AND id < (
             SELECT id FROM samples WHERE widget_id=? AND series=? ORDER BY id DESC LIMIT 1 OFFSET ?)""",
                      (id_, series, id_, series, HISTORY_LIMIT - 1))
+    for op in result["memory"]:
+        if op[0] == "put":
+            _, name, partition, stamp, value = op
+            conn.execute("""INSERT INTO widget_memory(widget_id,name,partition,stamp,value)
+                VALUES (?,?,?,?,?) ON CONFLICT(widget_id,name,partition,stamp) DO UPDATE SET value=excluded.value""",
+                (id_, name, partition, stamp, json.dumps(value, separators=(",", ":"), allow_nan=False)))
+        else:
+            conn.execute("DELETE FROM widget_memory WHERE widget_id=? AND name=? AND stamp<?", (id_, *op[1:]))
     conn.changed("widgets", id_)
 
 
@@ -178,7 +186,7 @@ def dispatch(widget_id, event, *, periodic=False):
             raise
         with storage.database(write=True) as conn:
             current = current_row(conn, widget_id, definition, row)
-            if result["writes"] or result["settings"] or result["samples"] or current["error"]:
+            if any(result.values()) or current["error"]:
                 apply_result(conn, current, result)
         return {"ok": True}
 
