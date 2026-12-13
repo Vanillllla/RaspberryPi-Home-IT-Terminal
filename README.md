@@ -32,6 +32,10 @@ npm --prefix frontend run dev
 
 «Монитор ресурсов Linux» показывает температуру CPU, загрузку CPU и RAM и температуры NVIDIA. Кнопка «Графики» открывает историю за час, день, неделю или месяц. Для удалённой машины доступен сборщик на Python. [Настройка и хранение истории](widgets/resource-monitor/README.md#русский)
 
+### Необязательный запуск через Electron
+
+Для встроенных веб-виджетов установите отдельную оболочку: `npm --prefix electron install`. Запустите backend и Vite на `127.0.0.1:5173`, затем `npm --prefix electron start`. Подробности и ограничения: [Electron](docs/ru/ELECTRON.md).
+
 ### Архитектура
 
 | Каталог | Назначение |
@@ -93,6 +97,10 @@ npm --prefix frontend run dev
 Open http://localhost:5173 in a Windows browser. + Widget opens the library. Create widget opens the designer for new and existing projects. Panel settings switches between English and Russian. Use Ctrl + Left/Right or swipe to switch desktops. Select Manage widgets to show drag handles and menus over the cards. Stop services with Ctrl+C. Subsequent sessions require just the two start commands.
 
 Linux resource monitor shows CPU temperature, CPU and RAM usage, and optional NVIDIA temperatures. **Charts** opens hourly, daily, weekly and monthly history. A Python collector supports remote hosts. [Setup and retention](widgets/resource-monitor/README.md#english)
+
+### Optional Electron launch
+
+For native web widgets, install the separate shell: `npm --prefix electron install`. Start the backend and Vite on `127.0.0.1:5173`, then `npm --prefix electron start`. See [Electron setup and limitations](docs/eng/ELECTRON.md).
 
 ### Project layout
 
